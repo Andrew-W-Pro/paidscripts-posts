@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' airmedia: airremote:; img-src 'self' airmedia: airremote: data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'">
+  <title>EroScripts check</title>
+  <style>
+    :root { --bg: #0f1117; --panel: #171a22; --panel2: #1e2230; --line: #2a3042; --text: #e6e9f2; --muted: #8a93a6; --ok: #3ccf91; --bad: #ff5c6c; --warn: #ffb547; --accent: #3ABEF9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
+    header { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .file { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .src { margin-top: 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+    .src select, .src input { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; }
+    .src input { width: 120px; }
+    .kw input { flex: 1; min-width: 200px; width: auto; }
+    .src .muted { color: var(--muted); }
+    button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; font: inherit; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08142a; border-color: var(--accent); font-weight: 600; }
+    main { flex: 1; overflow: auto; padding: 14px; }
+    .verdict { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+    .mark { width: 64px; height: 64px; border-radius: 50%; flex: 0 0 64px; display: flex; align-items: center; justify-content: center; font-size: 38px; font-weight: 800; color: #fff; }
+    .clear .mark { background: var(--ok); } .posted .mark { background: var(--bad); } .maybe .mark { background: var(--warn); color: #2a1a00; }
+    .error .mark, .nosite .mark { background: #4a5168; } .busy .mark { border: 5px solid var(--line); border-top-color: var(--accent); animation: spin 0.9s linear infinite; background: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .busy .mark { animation: none; } }
+    .vt { font-size: 18px; font-weight: 700; }
+    .clear .vt { color: var(--ok); } .posted .vt { color: var(--bad); } .maybe .vt { color: var(--warn); }
+    .vs { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .info { color: var(--muted); font-size: 12px; margin: 10px 2px 0; }
+    .topics { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .topic { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 8px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); }
+    .topic.strong { border-color: rgba(255, 92, 108, .55); }
+    .topic img, .topic .noimg { width: 84px; height: 56px; object-fit: cover; border-radius: 5px; background: #000; }
+    .topic .noimg { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; }
+    .tt { font-weight: 600; font-size: 13px; }
+    .tm { color: var(--muted); font-size: 12px; }
+    .yours { background: rgba(58, 190, 249, .18); color: var(--accent); border-radius: 999px; padding: 0 7px; font-size: 11px; margin-left: 4px; }
+    .acts { display: flex; gap: 6px; margin-top: 4px; }
+    .acts button { padding: 2px 9px; font-size: 12px; }
+    .sect { margin-top: 14px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    footer { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; background: var(--panel); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="file" id="file">…</div>
+    <div class="src" id="src"></div>
+    <div class="src kw" id="kw"></div>
+  </header>
+  <main>
+    <div class="verdict busy" id="verdict"><div class="mark" id="mark"></div><div><div class="vt" id="vt">Checking…</div><div class="vs" id="vs"></div></div></div>
+    <div class="info" id="info"></div>
+    <div id="lists"></div>
+  </main>
+  <footer>
+    <button id="btnOpen" title="Load this video into the Builder to make its post">Open in Paidscripts Posts</button>
+    <button class="primary" id="btnClose">Close</button>
+  </footer>
+  <script src="js/quickcheck.js"></script>
+</body>
+</html>

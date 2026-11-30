@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' airmedia: airremote:; img-src 'self' airmedia: airremote: data: blob: https:; media-src 'self' airmedia: airremote: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' airmedia: airremote:; font-src 'self' data:">
+  <title>Paidscripts Posts</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img class="logo-img" src="assets/paidscripts-posts.png" alt=""> Paidscripts Posts</div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="builder">Builder</button>
+      <button class="tab" data-tab="design">Design</button>
+      <button class="tab" data-tab="edit">Edit</button>
+      <button class="tab" data-tab="checker">Checker</button>
+      <button class="tab" data-tab="settings">Settings</button>
+      <button class="tab" data-tab="accounts">Accounts</button>
+    </nav>
+    <div class="top-right">
+      <button class="btn ghost small" id="btnNewUpdate" title="A short note on your Paidscripts.fun profile (Updates), with the same text on Patreon and your other sites">Post an update…</button>
+      <span id="postLinks" class="post-links hidden"></span>
+      <span id="modeBadge" class="mode-badge free">FREE</span>
+      <span id="lockBadge" class="lock-badge" title="No code path in this build can publish anything. The Post button only saves a dry-run file.">🔒 Posting locked</span>
+    </div>
+  </header>
+
+  <!-- ===================== BUILDER ===================== -->
+  <main id="tab-builder" class="tabpane active">
+    <section class="col col-controls" id="controls">
+      <div id="remakeBar" class="remake-bar hidden"></div>
+      <div id="collBar" class="remake-bar coll-bar hidden"></div>
+      <div class="card gs-card hidden" id="card-start"></div>
+
+      <div class="card hidden" id="card-collection">
+        <h3><span class="step">1</span> <span id="collHead">Collection</span> <span class="count" id="collCount"></span></h3>
+        <p class="hint" id="collHint">Several videos in one post. Each video gets its own section: its picture sits at the top of the post (all the same size), and clicking it opens that video's previews, length and speed, where to find it and its scripts. The title, tags, notes and Patreon post below are the collection's.</p>
+        <label>Name <span class="muted small">(the theme: a character, series, artist…; it goes in the title)</span><input id="collName" placeholder="e.g. Heart of Hope"></label>
+        <div id="collList" class="coll-list"></div>
+        <div class="row wrap">
+          <button class="btn" id="btnCollAdd" title="Pick a video (its funscripts next to it come along), set it up like any post, then Add to the collection">+ Add a video…</button>
+          <button class="btn ghost" id="btnCollSave">Save</button>
+          <button class="btn ghost" id="btnCollOpenOther">Open another…</button>
+          <button class="btn ghost" id="btnCollClose" title="Saves it and goes back to single-video posts">Close the collection</button>
+        </div>
+        <div class="coll-thumb-box">
+          <div class="row small"><b>Thumbnail</b> <span class="muted" id="collThumbWhat">every video's picture together, animated, for the topic list</span></div>
+          <div class="row">
+            <img id="collThumbImg" class="coll-thumb-img hidden" alt="">
+            <div class="col-gap">
+              <div id="batchThumbOpts" class="batch-thumb-opts hidden"></div>
+              <label class="inline small"><input type="checkbox" id="collBadge" checked> Show the number of scripts on it</label>
+              <div class="row"><button class="btn small" id="btnCollThumb">Make the thumbnail</button> <button class="btn small primary hidden" id="btnCollThumbTopic" title="Swaps the new thumbnail into the EroScripts topic (nothing else in the topic changes); EroScripts then makes its topic list picture from it again">Put it in the topic</button> <span class="muted small" id="collThumbNote"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="card-files">
+        <h3><span class="step">1</span> Files &amp; source</h3>
+        <div id="dropzone" class="dropzone">
+          <div class="dz-main">Drop the video + funscript(s) here</div>
+          <div class="dz-sub">or <button class="link" id="btnBrowse">browse</button>. Matching files in the same folder are picked up automatically.</div>
+        </div>
+        <div class="row small coll-entry"><span class="muted">Several videos in one post?</span> <button class="link small" id="btnCollNew">New collection…</button> <button class="link small" id="btnCollOpen">Open a collection…</button> <button class="link small" id="btnBatchNew" title="Many videos in one post without setting each one up: a compact row per video (an animated preview, a title from its tags, a link to its post and its funscripts). Also: select the files in Explorer, right-click, Create Batch Collection">New batch collection…</button></div>
+        <div id="fileInfo" class="file-info hidden"></div>
+        <div id="sourceBox" class="source-box hidden">
+          <div class="row">
+            <label>Source site</label>
+            <select id="siteSelect"></select>
+            <input id="siteId" class="mono" placeholder="post id" style="width:120px">
+            <button id="btnFetch" class="btn">Fetch info</button>
+            <button id="btnFindByName" class="btn ghost" title="Search the sites with your own words (the file name to start with) and pick the post: for videos saved under their title, or whose name finds nothing">Search by keywords…</button>
+          </div>
+          <div class="row small">
+            <a id="sourceLink" href="#" class="mono ellipsis"></a>
+            <span id="detectWhy" class="muted"></span>
+          </div>
+          <div class="row small">
+            <label class="inline">Fetch <select id="fetchMethod" title="How the info is read. If a site shows only an ad, use Data only (when the site has it) or the visible window."></select></label>
+          </div>
+          <div class="row small">
+            <input id="pasteUrl" placeholder="…or paste the source page URL" style="flex:1">
+            <button id="btnUseUrl" class="btn ghost">Use URL</button>
+          </div>
+          <div class="row small"><span class="muted">Site not in the list, or its tags don't come through?</span> <button class="link small" id="btnSiteRequest" title="Send a saved copy of the video's page, so a tag reader can be made for that site">Request a site…</button></div>
+          <div id="fetchStatus" class="status"></div>
+        </div>
+      </div>
+
+      <div class="card" id="card-mode">
+        <h3><span class="step">2</span> Post type</h3>
+        <div class="segmented big" id="modeToggle">
+          <button data-mode="free" class="active">FREE script</button>
+          <button data-mode="paid">PAID script</button>
+        </div>
+        <p class="hint" id="modeHint"></p>
+        <div id="splitWrap" class="split-wrap hidden"><label class="inline"><input type="checkbox" id="splitOn"> <span><b>Free stroke, paid axes</b>: the stroke is free (Free Scripts, with its download) and the other files are for patrons, each at its own tier, on one download page that locks each file below its tier</span></label><div class="muted small" id="splitNote"></div></div>
+        <label class="tier-pick">Patreon tier <select id="tierSelect"></select> <span class="muted small" id="tierHint"></span></label>
+        <div id="lockedWrap" class="split-wrap hidden"><label class="inline"><input type="checkbox" id="postLocked"> <img src="assets/funlock-small.png" alt="" class="funlock-ic"> <span><b>Locked (.funlock)</b> on Paidscripts.fun</span></label><div class="muted small" id="lockedNote"></div></div>
+        <label class="tier-pick hidden" id="openDlWrap" title="Open: the funscript isn't attached to the EroScripts topic; its download is the download page, where anyone can download it without signing in. Automatic: MegaNavy's setting decides; the topic attaches the funscript and switches to the page link if MegaNavy says it's open. Sign-in: the topic attaches the funscript.">Download on the download page <select id="openDl"><option value="auto">Automatic (MegaNavy's setting)</option><option value="open">Open: no sign-in needed</option><option value="closed">Patreon sign-in needed</option></select> <span class="muted small" id="openDlNote"></span></label>
+        <div id="paidFields" class="grid2 hidden">
+          <label class="span2">Mega link for the Patreon post <span class="muted small">(blank = the share link from the Mega upload)</span><input id="megaUrl" placeholder="made automatically: <Mega root>/<topic title>/"></label>
+          <label>Tier name<input id="tierName" placeholder="e.g. Supporter"></label>
+          <label>Price text<input id="tierPrice" placeholder="e.g. $5/mo"></label>
+        </div>
+      </div>
+
+      <div class="card" id="card-details">
+        <h3><span class="step">3</span> Details <span class="muted small">click = include, ★ = use in title</span></h3>
+        <div id="unknownBox" class="unknown hidden"></div>
+        <div id="chipGroups"></div>
+        <div class="grid2">
+          <label>Video title<input id="videoTitle" placeholder="(none)"></label>
+          <label>Released<input id="release" placeholder="YYYY-MM-DD"></label>
+          <label class="span2">Original artist link (support/purchase)<input id="artistUrl" placeholder="https://…"></label>
+        </div>
+      </div>
+
+      <div class="card" id="card-titles">
+        <h3><span class="step">4</span> Titles</h3>
+        <label>EroScripts title <span class="count" id="esTitleCount"></span>
+          <div class="row"><input id="esTitle" style="flex:1"><button class="btn ghost small" id="esTitleReset" title="Back to automatic">auto</button></div>
+        </label>
+        <label>Patreon title <span class="count" id="ptTitleCount"></span>
+          <div class="row"><input id="ptTitle" style="flex:1"><button class="btn ghost small" id="ptTitleReset" title="Back to automatic">auto</button></div>
+        </label>
+        <label class="inline small" title="On: the Patreon post gets exactly the EroScripts title, every time (editing either box changes both). Off: Patreon uses its own title (Settings › Titles)."><input type="checkbox" id="sameTitle"> Same title on EroScripts and Patreon</label>
+        <div class="badge-box" id="badgeBox"></div>
+      </div>
+
+      <div class="card" id="card-tags">
+        <h3><span class="step">5</span> EroScripts tags <span class="count" id="tagCount"></span></h3>
+        <div id="requiredGroups" class="req-groups"></div>
+        <div class="grid2">
+          <label>Devices tested<div id="deviceChips" class="chips"></div></label>
+          <label>Display<select id="displaySel"></select></label>
+          <label>VR<select id="vrSel"></select></label>
+          <label>Script type<select id="typeSel"></select></label>
+          <label>Sexuality<select id="sexSel"></select></label>
+        </div>
+        <div id="esTagChips" class="chips tag-chips"></div>
+        <div id="tagSuggest" class="tag-suggest"></div>
+        <div class="row"><input id="addTag" list="knownTags" placeholder="add tag…" style="flex:1"><button class="btn ghost" id="btnAddTag">Add</button><button class="btn ghost" id="btnBrowseTags">All tags…</button></div>
+        <div class="row small"><span class="muted" id="esTagSource"></span><button class="link small" id="btnRefreshTags" title="Needs your EroScripts login (Accounts tab). Read-only.">refresh from EroScripts</button></div>
+        <datalist id="knownTags"></datalist>
+      </div>
+
+      <div class="card" id="card-clips">
+        <h3><span class="step">6</span> Preview clips</h3>
+        <div class="player-wrap">
+          <canvas id="playerCanvas" width="640" height="300"></canvas>
+          <video id="mainVideo" crossorigin="anonymous" muted playsinline preload="auto"></video>
+          <div class="player-controls">
+            <button class="btn small" id="btnPlay">▶</button>
+            <input type="range" id="scrub" min="0" max="1000" value="0" style="flex:1">
+            <span class="mono small" id="timeLabel">0:00</span>
+            <span class="loop-note hidden" id="loopNote"></span>
+          </div>
+        </div>
+        <div class="tl-wrap">
+          <canvas id="clipTimeline"></canvas>
+          <div class="muted small">Script timeline: click a clip to loop it in the player (to see if it loops nicely before rendering; trimming it while it plays changes the loop), drag a clip's edges to change its length or the clip to move it, double-click empty space to add a clip, × / Delete / right-click to remove, double-click a clip to play it. Wheel zooms, drag empty space or the strip at the bottom to scroll.</div>
+        </div>
+        <div class="grid3">
+          <label>Clip length (s)<input type="number" id="clipSec" min="2" max="20" step="1"></label>
+          <label>Auto clips<input type="number" id="clipCount" min="1" max="10" step="1"></label>
+          <label>FPS<input type="number" id="clipFps" min="6" max="30" step="1"></label>
+          <label>Height (px)<input type="number" id="clipHeight" min="160" max="720" step="10"></label>
+          <label>Format<select id="clipFormat"><option value="webp">Animated WebP</option><option value="gif">GIF</option><option value="mp4">MP4</option></select></label>
+          <label>Stroker<select id="strokerStyle"><option value="sr6">SR6 (multi-axis)</option><option value="linear">Linear stroker</option></select></label>
+          <label>Device<select id="deviceLayout"><option value="overlay">Over the video (movable)</option><option value="side">Beside the video</option></select></label>
+          <label>Clips in the post<select id="postLayout"><option value="featured">First one large, the rest in rows below</option><option value="stack">All large, one under another</option><option value="grid">All side by side (grid)</option></select></label>
+          <label>Twist marker<select id="twistMarker"><option value="auto">Only with a twist script</option><option value="on">Always</option><option value="off">Off</option></select></label>
+          <label title="On the SR6's black front line: a white bar at the stroke's depth (0 at the bottom, 100 at the top), its number on the side nearer you, and a green bar where the stroke is heading">Stroke depth<select id="depthGauge"><option value="all">Depth, number and where it's heading</option><option value="number">Depth and number</option><option value="line">Depth only</option><option value="off">Off</option></select></label>
+        </div>
+        <div class="view-box">
+          <div class="row">
+            <label class="inline">Device view <select id="viewPreset"></select></label>
+            <button class="btn ghost small" id="btnViewReset" title="Back to your default view">Reset</button>
+            <button class="btn ghost small" id="btnViewDefault" title="Use this view for every post">Save as default</button>
+          </div>
+          <div class="grid4">
+            <label>Turn<input type="range" id="viewYaw" min="-180" max="180" step="1"></label>
+            <label>Tilt<input type="range" id="viewElev" min="-89" max="89" step="1"></label>
+            <label>Spin<input type="range" id="viewRoll" min="-180" max="180" step="1"></label>
+            <label>Zoom<input type="range" id="viewZoom" min="50" max="300" step="1"></label>
+          </div>
+          <div class="row wm-row">
+            <label class="inline small"><input type="checkbox" id="wmClipOn"> Logo watermark</label>
+            <select id="wmVariant" class="small"></select>
+            <label class="inline small" title="Each new post gets the next look in the list"><input type="checkbox" id="wmRotate"> rotate for new posts</label>
+            <label class="inline small">Size<input type="range" id="wmClipSize" min="5" max="50" step="1"></label>
+            <label class="inline small">Opacity<input type="range" id="wmClipOpacity" min="10" max="100" step="1"></label>
+            <button class="btn ghost small" id="btnWmDefault" title="Use these watermark spots, sizes and opacity for every post">Save as default</button>
+          </div>
+          <div class="row overlay-row">
+            <span class="small">Mouse on the device:</span>
+            <div class="segmented" id="mouseMode"><button data-v="move" class="active">Move</button><button data-v="rotate">Rotate</button></div>
+            <label class="inline small">Size<input type="range" id="overlaySize" min="25" max="120" step="1"></label>
+            <button class="btn ghost small" id="btnOverlayReset" title="Back to your default spot">Reset spot</button>
+          </div>
+          <div class="muted small"><span id="viewText"></span>. <span id="mouseHelp"></span></div>
+          <div class="set-layout small hidden" id="setLayoutNote"></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnFindClips">Find high-action clips</button>
+          <button class="btn ghost" id="btnAddClip">+ Clip at playhead</button>
+          <span class="muted small" id="markerNote"></span>
+        </div>
+        <p class="hint hidden" id="clipSetHint">This video has more than one set of funscripts. Each clip has a <b>Set</b> menu: pick which set its preview shows (the player shows the set of the clip you select). <b>+ other set</b> adds a copy of the clip for the next set, so the same moment gets a preview for each.</p>
+        <div id="clipList" class="clip-list"></div>
+        <div id="clipOrder" class="clip-order-box hidden"></div>
+        <div class="thumb-crop" id="thumbCropBox">
+          <canvas id="thumbCropCanvas" width="200" height="140" title="Drag to move the picture, wheel to zoom"></canvas>
+          <div class="thumb-crop-ctl">
+            <div class="k">EroScripts thumbnail <span class="muted small">(from the ★ clip)</span></div>
+            <div class="muted small">Drag the picture to choose what shows, wheel or Zoom to get closer. With the logo on, drag it to move, a corner to resize, the round handle to turn.</div>
+            <label class="inline small">Fill<select id="thumbFit"><option value="cover">Crop to fill</option><option value="blurfill">Whole picture, blurred sides</option></select></label>
+            <label class="inline small">Zoom<input type="range" id="thumbZoom" min="100" max="300" step="5" value="100"></label>
+            <label class="inline small" title="Drag the logo on the thumbnail to move it, a corner to resize, the round handle to turn it"><input type="checkbox" id="wmThumbOn"> Logo</label>
+            <label class="inline small" title="Show two clips in the thumbnail, split by a line you can move and turn (vertical videos side by side, for example)"><input type="checkbox" id="thumbSplitOn"> Two clips (split)</label>
+            <div class="thumb-split hidden" id="thumbSplitCtl">
+              <label class="inline small">Second clip<select id="thumbClip2"></select></label>
+              <div class="row small">
+                <button class="btn ghost small" id="btnThumbSide" title="A vertical line in the middle: the two clips side by side">Side by side</button>
+                <button class="btn ghost small" id="btnThumbStack" title="A horizontal line in the middle: one clip above the other">Top and bottom</button>
+                <button class="btn ghost small" id="btnThumbSwap" title="The two parts swap clips (the second clip becomes the ★ one)">Swap</button>
+              </div>
+              <label class="inline small" title="Turn the line (0° = straight up and down). Or drag the white ring on the line (Shift: 15° steps)">Turn<input type="range" id="thumbSplitAngle" min="-90" max="90" step="1" value="0"><span class="mono small" id="thumbSplitAngleV">0°</span></label>
+              <label class="inline small" title="Where the line crosses. Or drag the blue dot (or the line itself)">Split<input type="range" id="thumbSplitPos" min="10" max="90" step="1" value="50"></label>
+              <label class="inline small" title="No line: the two clips fade into each other across the edge (straight or wave)"><input type="checkbox" id="thumbBlendOn"> Soft blend (no line)</label>
+              <label class="inline small hidden" id="thumbBlendRow" title="How wide the fade between the two clips is">Blend width<input type="range" id="thumbBlendW" min="2" max="40" step="1" value="12"></label>
+              <label class="inline small" id="thumbGapRow" title="The line's width (0 = no line)">Line<input type="range" id="thumbSplitGap" min="0" max="8" step="1" value="3"></label>
+              <label class="inline small" title="The line becomes a water wave moving along it, with ripples spreading out from it"><input type="checkbox" id="thumbWaveOn"> Water wave</label>
+              <div class="thumb-wave hidden" id="thumbWaveCtl">
+                <label class="inline small" title="How high the wave is (0 = flat water, ripples only)">Wave height<input type="range" id="thumbWaveAmp" min="0" max="14" step="1" value="4"></label>
+                <label class="inline small" title="How long each wave is, crest to crest">Wave length<input type="range" id="thumbWaveLen" min="10" max="120" step="2" value="40"></label>
+                <label class="inline small" title="How far the ripples spread out from the line (0 = no ripples)">Ripple length<input type="range" id="thumbWaveRipple" min="0" max="50" step="1" value="16"></label>
+              </div>
+              <div class="muted small">Drag each picture inside its part to fit it, wheel over a part to zoom it. <span id="thumbActive"></span></div>
+            </div>
+            <div class="thumb-timing" title="Only the thumbnail's timing: the clips themselves (and their previews) stay where they are. Play the preview while you nudge, to get two clips moving in step.">
+              <div class="k small">Thumbnail timing <span class="muted">(starts at)</span></div>
+              <div class="row small"><span class="thumb-time-k">First clip</span>
+                <button class="btn ghost tiny" data-part="a" data-shift="-0.5" title="Half a second earlier">-0.5</button><button class="btn ghost tiny" data-part="a" data-shift="-0.05" title="A little earlier (0.05 s)">◀</button>
+                <span class="mono small" id="thumbOffAV"></span>
+                <button class="btn ghost tiny" data-part="a" data-shift="0.05" title="A little later (0.05 s)">▶</button><button class="btn ghost tiny" data-part="a" data-shift="0.5" title="Half a second later">+0.5</button>
+                <button class="btn ghost tiny" data-part="a" data-shift="0" title="Back to the clip's own start">Reset</button></div>
+              <div class="row small" id="thumbTimeB"><span class="thumb-time-k">Second clip</span>
+                <button class="btn ghost tiny" data-part="b" data-shift="-0.5" title="Half a second earlier">-0.5</button><button class="btn ghost tiny" data-part="b" data-shift="-0.05" title="A little earlier (0.05 s)">◀</button>
+                <span class="mono small" id="thumbOffBV"></span>
+                <button class="btn ghost tiny" data-part="b" data-shift="0.05" title="A little later (0.05 s)">▶</button><button class="btn ghost tiny" data-part="b" data-shift="0.5" title="Half a second later">+0.5</button>
+                <button class="btn ghost tiny" data-part="b" data-shift="0" title="Back to the clip's own start">Reset</button></div>
+            </div>
+            <div class="row">
+              <button class="btn small" id="btnThumbPlay" title="Plays the thumbnail here as it will look, looping (both clips, the wave, the device and the logo)">▶ Play preview</button>
+              <button class="btn ghost small" id="btnThumbReset">Center</button>
+              <button class="btn ghost small" id="btnThumbRender" title="Renders only the thumbnail again with this framing">Update thumbnail</button>
+              <span class="muted small" id="thumbCropNote"></span>
+            </div>
+          </div>
+        </div>
+        <div class="timelapse-box hidden" id="timelapseBox">
+          <div class="row">
+            <label class="inline"><input type="checkbox" id="timelapseOn" checked> Editing timelapse in the post: the timeline in Funscript Tides from the motion it first generated to the finished script</label>
+            <button class="btn ghost small" id="btnTimelapsePlay" title="Plays the pictures in turn, as the animation in the post will">▶ Play</button>
+          </div>
+          <canvas id="timelapseCanvas" class="timelapse-canvas" width="690" height="120"></canvas>
+          <div class="muted small" id="timelapseNote"></div>
+        </div>
+        <div class="row">
+          <button class="btn primary" id="btnRender">Render selected media</button>
+          <button class="btn ghost small" id="btnRenderAll" title="Render every preview, the thumbnail and the Patreon animation again, even the ones that haven't changed (Render selected media only redoes clips you moved, resized or changed, or everything when a look setting changed)">Render all again</button>
+          <button class="btn ghost hidden" id="btnCancelRender">Cancel</button>
+          <div class="progress hidden" id="renderProgress"><div></div></div>
+        </div>
+        <div class="muted small" id="renderNote"></div>
+      </div>
+
+      <div class="card" id="card-patreon">
+        <h3><span class="step">7</span> Patreon image</h3>
+        <div id="ptCollPick" class="pt-coll-pick"></div>
+        <div class="segmented" id="ptMediaToggle">
+          <button data-pm="blur" class="active">Blurred frame</button>
+          <button data-pm="sr6">SR6 animation only</button>
+          <button data-pm="none">No image</button>
+        </div>
+        <label class="inline safe-toggle"><input type="checkbox" id="ptSafe"> Patreon-safe: blur the whole image and add a note pointing to the EroScripts previews</label>
+        <div id="ptSafeFields" class="grid2 hidden">
+          <label>Note<input id="ptSafeText"></label>
+          <label>Smaller line<input id="ptSafeSub"></label>
+        </div>
+        <div id="blurEditor">
+          <p class="hint">Drag on the frame to draw an oval around each head. Drag an oval to move it, drag its corner dot to resize, Delete to remove. Everything outside the ovals gets blurred.</p>
+          <div class="blur-wrap"><canvas id="blurCanvas" width="640" height="360"></canvas></div>
+          <div class="row">
+            <label class="inline">Frame <input type="range" id="blurFrame" min="0" max="1000" value="100" style="width:160px"></label>
+            <button class="btn ghost small" id="btnFrameFromPlayer">Use player frame</button>
+            <button class="btn ghost small" id="btnClearHeads">Clear ovals</button>
+          </div>
+          <div class="row pt-shape">
+            <label class="inline small">Shape<select id="ptShape">
+              <option value="auto">Auto (landscape for vertical videos)</option>
+              <option value="original">Same as the video</option>
+              <option value="16:9">Landscape 16:9</option>
+              <option value="4:3">Landscape 4:3</option>
+              <option value="1:1">Square</option>
+            </select></label>
+            <label class="inline small pt-shape-more">Fill<select id="ptFit"><option value="blurfill">Whole picture, blurred sides</option><option value="cover">Crop to fill</option></select></label>
+            <label class="inline small pt-shape-more">Zoom<input type="range" id="ptZoom" min="100" max="300" step="5" value="100"></label>
+            <label class="inline small pt-shape-more">Left ↔ right<input type="range" id="ptPanX" min="0" max="100" value="50"></label>
+            <label class="inline small pt-shape-more">Up ↕ down<input type="range" id="ptPanY" min="0" max="100" value="50"></label>
+            <span class="muted small" id="ptShapeNote"></span>
+          </div>
+          <div class="row"><label class="inline small" title="Two moments of the video in one picture (e.g. when no single frame shows every character), split by a line you can turn and move"><input type="checkbox" id="ptTwoOn"> Two pictures (split)</label>
+            <span class="muted small hidden" id="ptFirstNote">The first picture is the Frame above (Fill, Zoom and the two pan sliders move it in its part).</span></div>
+          <div class="pt-two hidden" id="ptTwoCtl">
+            <div class="row"><label class="inline small">Second picture <input type="range" id="ptFrame2" min="0" max="1000" value="300" style="width:160px"></label>
+              <button class="btn ghost small" id="btnFrame2FromPlayer">Use player frame</button>
+              <button class="btn ghost small" id="btnPtSide" title="A vertical line in the middle: the two side by side">Side by side</button>
+              <button class="btn ghost small" id="btnPtStack" title="A horizontal line in the middle: one above the other">Top and bottom</button>
+              <button class="btn ghost small" id="btnPtSwap" title="The two pictures trade places">Swap</button></div>
+            <div class="row">
+              <label class="inline small" title="Turn the line (0° = straight up and down)">Turn<input type="range" id="ptTwoAngle" min="-90" max="90" step="1" value="0"><span class="mono small" id="ptTwoAngleV">0°</span></label>
+              <label class="inline small" title="Where the line crosses">Split<input type="range" id="ptTwoPos" min="10" max="90" step="1" value="50"></label>
+              <label class="inline small" title="No line: the two pictures fade into each other"><input type="checkbox" id="ptTwoBlend"> Soft blend (no line)</label>
+              <label class="inline small hidden" id="ptTwoBlendRow">Blend width<input type="range" id="ptTwoBlendW" min="2" max="80" step="1" value="12"></label>
+              <label class="inline small" id="ptTwoGapRow" title="The line's width (0 = no line)">Line<input type="range" id="ptTwoGap" min="0" max="12" step="1" value="3"></label>
+            </div>
+            <div class="row"><span class="small">Second picture in its part:</span>
+              <label class="inline small">Zoom<input type="range" id="ptTwoZoom" min="100" max="300" step="5" value="100"></label>
+              <label class="inline small">Left ↔ right<input type="range" id="ptTwoX" min="0" max="100" value="50"></label>
+              <label class="inline small">Up ↕ down<input type="range" id="ptTwoY" min="0" max="100" value="50"></label></div>
+            <div class="muted small">The head ovals go on the combined picture: draw them after setting the two pictures up (moving a picture doesn't move its ovals).</div>
+          </div>
+          <div class="grid3">
+            <label>Mode<select id="blurMode"><option value="blur">Blur</option><option value="pixelate">Pixelate</option></select></label>
+            <label>Strength<input type="range" id="blurStrength" min="6" max="60"></label>
+            <label>Edge softness<input type="range" id="blurFeather" min="0" max="90"></label>
+          </div>
+          <label class="inline"><input type="checkbox" id="blurShowResult"> Show blurred result</label>
+          <div class="row wm-row">
+            <label class="inline small"><input type="checkbox" id="wmPtOn"> Logo watermark (on the picture: drag to move, a corner to resize, the round handle to turn; the Patreon-safe note works the same)</label>
+            <label class="inline small">Size<input type="range" id="wmPtSize" min="5" max="50" step="1"></label>
+            <label class="inline small">Opacity<input type="range" id="wmPtOpacity" min="10" max="100" step="1"></label>
+          </div>
+          <div class="wind-box">
+            <label class="inline">Effect <select id="fxSelect"></select> <span class="muted small">animated GIF; the tier in step 2 picks the default</span></label>
+            <div class="row wind-row">
+              <label class="inline small">Strength<input type="range" id="windStrength" min="10" max="100" step="1"></label>
+              <label class="inline small hidden" id="fxPathWrap">Path<select id="fxPath"><option value="edge">Swinging from the edge</option><option value="pivot">Spinning around its point</option><option value="across">Across the scene</option></select></label>
+              <label class="inline small">Loop (s)<input type="number" id="windSeconds" min="2" max="10" step="0.5" style="width:64px"></label>
+              <button class="btn ghost small" id="btnWindNew" title="Pick a different wind direction, gusts and tint">New look</button>
+              <span class="muted small" id="windNote"></span>
+            </div>
+          </div>
+        </div>
+        <div class="row"><button class="btn" id="btnExportPatreon">Export Patreon image</button><span class="muted small" id="ptImgNote"></span></div>
+      </div>
+
+      <div class="card" id="card-links">
+        <h3><span class="step">8</span> Links &amp; notes</h3>
+        <label>Notes (both posts)<textarea id="notes" rows="4" placeholder="Anything you want to say about this script…"></textarea></label>
+        <label>Patreon post URL <span class="muted small">(filled after the Patreon post exists)</span><input id="patreonPostUrl" placeholder="https://www.patreon.com/posts/…"></label>
+        <div class="row"><button class="btn ghost small" id="btnPtLinkToEs" title="Puts this Patreon link into the EroScripts topic (for when it wasn't added while posting)">Add this link to the EroScripts topic</button></div>
+        <label>EroScripts topic URL <span class="muted small">(filled after the topic exists)</span><input id="esTopicUrl" placeholder="https://discuss.eroscripts.com/t/…"></label>
+        <div class="alt-src" id="esRecsBox"></div>
+      </div>
+
+      <div class="card hidden" id="card-finding">
+        <h3><span class="step">9</span> Finding the video</h3>
+        <p class="hint">Where people get the video: the picture that links to its post (with the other versions), and the other sites it's on. The other uploads are searched in the background as soon as the video's info is read, so they're ready by the time you get here.</p>
+        <div id="findAuto" class="find-auto"></div>
+        <div class="row small src-thumb hidden" id="srcThumbBox"></div>
+        <div class="versions hidden" id="versionsBox">
+          <div class="row small"><b>Other versions of this video</b> <span class="muted" id="versionsNote"></span></div>
+          <div class="version-list" id="versionList"></div>
+          <div class="row small">
+            <button class="btn small" id="btnPickFrame" title="Slide to a moment; every ticked version shows that same moment">Pick a matching frame…</button>
+            <button class="btn ghost small" id="btnVersionsRefresh">Look again</button>
+            <span class="muted small" id="versionFrameNote"></span>
+          </div>
+        </div>
+        <div class="alt-src hidden" id="altSrcBox"></div>
+      </div>
+
+      <div class="card" id="card-finish">
+        <h3><span class="step">10</span> Finish</h3>
+        <div id="checklist" class="checklist"></div>
+        <div class="row wrap">
+          <button class="btn" id="btnSaveDraft">Save draft</button>
+          <button class="btn ghost" id="btnOpenFolder">Open post folder</button>
+          <button class="btn ghost" id="btnCopyEs">Copy EroScripts text</button>
+          <button class="btn ghost" id="btnCopyPt">Copy Patreon text</button>
+          <button class="btn ghost hidden" id="btnAddToColl" title="Puts this video (its previews, scripts, sources and pictures) into a collection post with other videos">Add to a collection…</button>
+          <button class="btn hidden" id="btnUpdatePosts" title="For a post that's already up (a collection with videos added, say): sends what the Builder has now to its EroScripts topic (title, tags, text, new pictures and funscripts), its download page, and walks you through the Patreon post's edit">Update the live posts…</button>
+          <button class="btn ghost hidden" id="btnUpdatePage" title="Sends this post to MegaNavy again (title, tier, files, sources, pictures) to fix its download page. The Patreon post isn't touched. The EroScripts topic is only changed when the page's open download changed (its download then links to the page, or gets the funscript attached again).">Update the download page</button>
+          <button class="btn ghost" id="btnAddLibrary" title="After the topic is up: keeps its title, link and thumbnail so later posts can show it under More scripts">Add to post library</button>
+        </div>
+        <button class="btn post" id="btnPost">Post…</button>
+      </div>
+    </section>
+
+    <section class="col col-es">
+      <div class="col-head">
+        <span>EroScripts preview</span>
+        <div class="segmented tiny" data-raw="es"><button class="active" data-v="0">Preview</button><button data-v="1">Markdown</button></div>
+      </div>
+      <div class="es-frame" id="esPreview"></div>
+      <textarea id="esRaw" class="raw hidden" readonly></textarea>
+    </section>
+
+    <section class="col col-pt">
+      <div class="col-head">
+        <span>Patreon preview</span>
+        <div class="segmented tiny" data-raw="pt"><button class="active" data-v="0">Preview</button><button data-v="1">Text</button></div>
+      </div>
+      <div class="pt-frame" id="ptPreview"></div>
+      <textarea id="ptRaw" class="raw hidden" readonly></textarea>
+    </section>
+  </main>
+
+  <!-- ===================== EDIT ===================== -->
+  <!-- ===================== DESIGN ===================== -->
+  <main id="tab-design" class="tabpane design">
+    <section class="col dz-left">
+      <div class="card">
+        <h3>Design your EroScripts post</h3>
+        <p class="hint">Your post is built from these rows, top to bottom. Drag rows to change the order, click one to change its settings, and drag new blocks in from the list. The example on the right updates as you go. (Collections keep their own layout.)</p>
+        <label class="inline"><input type="checkbox" id="dzOn"> <b>Use this design for my posts</b></label>
+        <div class="banner info hidden" id="dzOffNote">The design is off, so posts use the text template in Settings › EroScripts post template.</div>
+        <div class="row wrap dz-look">
+          <label>Heading color <span class="row"><input type="color" id="dzAccent"><input id="dzAccentTxt" style="width:90px"></span></label>
+          <label>Soft color (small notes) <span class="row"><input type="color" id="dzSoft"><input id="dzSoftTxt" style="width:90px"></span></label>
+          <label>Headings <select id="dzHeadStyle"><option value="h3">Normal heading</option><option value="h2">Big heading</option><option value="big">Large bold text</option><option value="bold">Bold text</option></select></label>
+          <label>Heading position <select id="dzHeadAlign"><option value="left">Left</option><option value="center">Centered</option></select></label>
+        </div>
+        <div class="row wrap">
+          <button class="btn ghost small" id="dzExport" title="Copies the whole design as text, to keep or share">Export</button>
+          <button class="btn ghost small" id="dzImport">Import…</button>
+          <button class="btn ghost small" id="dzReset">Start over</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Blocks <span class="muted small">drag one into the rows, or click to add it at the end</span></h3>
+        <div id="dzPalette" class="dz-palette"></div>
+        <h3 class="dz-mine-head">My blocks <span class="muted small">your own, made here or added from others</span></h3>
+        <div id="dzMine" class="dz-palette"></div>
+        <div class="row wrap">
+          <button class="btn small" id="dzMake" title="Write your own block: your template, settings and pictures">+ Make a block</button>
+          <button class="btn ghost small" id="dzImportBlock" title="Add a block from a .psblock file">Import a block…</button>
+          <button class="btn ghost small" id="dzShared" title="Blocks other scripters shared on Paidscripts.fun">Shared blocks…</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Rows</h3>
+        <div id="dzRows" class="dz-rows"></div>
+      </div>
+      <div class="card">
+        <h3>Patreon and other sites</h3>
+        <p class="hint">The rows above are the EroScripts post. The Patreon text and the other sites' text (Ko-fi, Gumroad and the rest) are shorter, and you pick what goes in them here. Untick a part to leave it out there. The download (or the free line) is always in.</p>
+        <div id="dzParts"></div>
+      </div>
+    </section>
+    <section class="col dz-right">
+      <div class="row wrap dz-prevbar">
+        <b>Example post</b>
+        <select id="dzExample"><option value="sample">Example content</option><option value="post">The post open in the Builder</option></select>
+        <select id="dzMode"><option value="free">As a free post</option><option value="paid">As a paid post</option></select>
+      </div>
+      <div class="es-frame" id="dzPreview"></div>
+      <details class="dz-rawbox"><summary>Post text (what goes to EroScripts)</summary>
+        <div class="row"><button class="btn ghost small" id="dzCopyRaw">Copy</button></div>
+        <textarea id="dzRaw" rows="14" class="mono" readonly></textarea>
+      </details>
+    </section>
+  </main>
+
+  <main id="tab-edit" class="tabpane">
+    <section class="col col-controls">
+      <div class="card">
+        <h3><span class="step">1</span> Open a post</h3>
+        <div class="rec-search"><input id="editRecSearch" type="search" placeholder="Search your posts: title, character, series, artist, date, free / paid…" autocomplete="off" title="Type any words from the post (in any order). Enter opens the first one, Esc clears."><div id="editRecResults" class="rec-results hidden"></div></div>
+        <div class="row"><select id="editRecords" style="flex:1"><option value="">Posted items (none yet)</option></select><button class="btn ghost" id="btnEditOpenRecord">Open</button></div>
+        <label>EroScripts topic link<input id="editEsUrl" placeholder="https://discuss.eroscripts.com/t/…/123456"></label>
+        <label>Patreon post link<input id="editPtUrl" placeholder="https://www.patreon.com/posts/…-12345678"></label>
+        <div class="row"><button class="btn" id="btnEditLoad">Load current versions</button><button class="btn ghost" id="btnEditFromBuilder" title="Take the titles, tags and text the Builder tab is making right now">Copy from the Builder tab</button></div>
+        <div class="row hidden" id="editFinishRow"><button class="btn" id="btnEditFinish" title="For a topic that's up on EroScripts without a working Patreon post or download page: opens its collection (or post) in the Builder, tied to this topic, makes or updates its download page, walks you through the Patreon post again, and puts the new Patreon link in the topic">Make the Patreon post and download page…</button></div>
+        <div class="status" id="editStatus"></div>
+        <p class="hint">Loading only reads the posts (with your saved logins). For new preview images or a new thumbnail use <b>Remake in the Builder…</b> below; for new text, remake it in the Builder tab, then <b>Copy from the Builder tab</b>.</p>
+      </div>
+      <div class="card">
+        <h3>Post library <span class="count" id="libCount"></span></h3>
+        <p class="hint">Earlier posts. The newest 6 of the same kind (free or paid) show at the bottom of each new post as linked thumbnails.</p>
+        <div id="libList" class="lib-list"></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span> EroScripts topic <span class="count" id="editEsCount"></span></h3>
+        <label>Title<input id="editEsTitle"></label>
+        <label>Category<select id="editEsCat"><option value="14">Scripts › Free Scripts (14)</option><option value="15">Scripts › Paid Scripts (15)</option></select></label>
+        <label>Tags</label>
+        <div id="editEsTags" class="chips tag-chips"></div>
+        <div class="row"><input id="editAddTag" list="knownTags" placeholder="add tag…" style="flex:1"><button class="btn ghost" id="btnEditAddTag">Add</button></div>
+        <label>Post (markdown)<textarea id="editEsBody" rows="16" class="mono"></textarea></label>
+        <div class="row"><button class="btn ghost small" id="btnEditRecentTable" title="EroScripts adds a click count under a picture once it's clicked, which pushes the grid out of line. Rows keep them lined up and the counts stay.">Line up the "More of my scripts" pictures</button><button class="btn small needs hidden" id="btnEditZip" title="Puts a DOWNLOAD ALL (.zip) button under the collection's count line, linking its download page's .zip (paid: patrons sign in; free: only when the page is open, no sign-in)">Add the Download all (.zip) button</button><button class="btn small needs hidden" id="btnEditCollBtns" title="Puts a CLICK TO OPEN button (blue and violet in turn, lined up at the right: Settings › Collection post template) next to each video's picture in this collection's section headers.">Add the click-to-open buttons</button><button class="btn ghost small hidden" id="btnEditCollBtnsRedo" title="Makes this collection's CLICK TO OPEN buttons again, e.g. after changing where they line up (Settings › Collection post template)">Redo the click-to-open buttons</button><button class="btn small needs hidden" id="btnEditAttach" title="This free topic's download links the download page instead of having the funscript attached. Attaches the funscript (from the post's folder, or one you pick) with the big Download button.">Attach the funscript</button><button class="btn small needs hidden" id="btnEditDlBox" title="Rewrites the topic's Script files section as a Download section: a button picture that links to the file and the file name in big bold text, centered. Same files, so the download counts stay.">Make the download easier to spot</button><button class="btn small needs hidden" id="btnEditTierBtn" title="Swaps this paid topic's button (to the download page, Paidscripts.fun or Patreon) for one in its Patreon tier's look: the tier's badge color, its Patreon picture effect as the background, and the tier's name on it. Same link.">Use the tier's button</button></div>
+        <p class="hint hidden" id="editDlNote"></p>
+      </div>
+      <div class="card" id="editMediaCard">
+        <h3>Preview images and thumbnail <span class="count" id="editMediaCount"></span></h3>
+        <p class="hint">Make the topic's preview clips and thumbnail again, say with the newer SR6 model. <b>Remake in the Builder…</b> opens this post's video and saved draft in the Builder with the same clips, view and logo. Change anything, render there (a new <i>Finding the video</i> picture from <b>Edit picture…</b> goes along too), then press <b>Send to the Edit tab</b> in the bar at the top. Saving uploads the new files and swaps them in for the old ones. A new Patreon picture is swapped by hand (its editor opens).</p>
+        <div id="editMediaList" class="edit-media"></div>
+        <div class="row"><button class="btn" id="btnEditRemake">Remake in the Builder…</button><button class="btn ghost small hidden" id="btnEditMediaUndo" title="Put the old pictures back in the text">Keep the old ones</button></div>
+      </div>
+      <div class="card">
+        <h3>Other uploads of the video <span class="count" id="editAltCount"></span></h3>
+        <p class="hint">The <b>Also on:</b> links under the video picture, with each site's logo, for people who can't download from the main site. <b>Find other uploads…</b> searches the other sites like the Builder does (by the artist and characters from the video's main post) and lets you tick the right ones. Added or removed here, they change in the topic text right away; saving also updates the download page's video sources.</p>
+        <div id="editAltList" class="alt-chips"></div>
+        <div class="row hidden" id="editAltVideoRow"><label class="inline small" title="A collection: each other upload is of one of its videos. Find other uploads… searches for this video, and a link you paste goes with it.">Video <select id="editAltVideo" style="max-width:420px"></select></label></div>
+        <div class="row"><button class="btn small" id="btnEditAltFind">Find other uploads…</button><input id="editAltUrl" placeholder="or paste a link to another upload…" style="flex:1"><button class="btn ghost" id="btnEditAltAdd">Add</button></div>
+        <div class="row"><button class="btn small hidden" id="btnEditVerPics" title="Opens this post's draft and video in the Builder with the picture editor: each upload marked as another version gets its picture at the same moment as this video's (slide one if its upload starts earlier or later). Use this picture sends the new Finding the video back here; save to put it in the topic.">Make the version pictures…</button></div>
+      </div>
+      <div class="card">
+        <h3>Other scripts for this video <span class="count" id="editRecCount"></span></h3>
+        <p class="hint">Other scripters' EroScripts topics for the same video, recommended as link cards (EroScripts shows each with its title and picture). <b>Find on EroScripts…</b> searches by the video's post IDs, title, artist and characters; tick the ones to recommend.</p>
+        <div id="editRecList" class="alt-chips"></div>
+        <div class="row"><button class="btn ghost" id="btnEditFindRecs">Find on EroScripts…</button></div>
+      </div>
+      <div class="card">
+        <h3>Add scripts <span class="count" id="editAddCount"></span></h3>
+        <p class="hint">More axes, or a version made for another upload (say one with an intro). Each one goes in the topic with its length, speed line and note; a free topic also gets the file to download. Saving uploads them, adds them to the download page, and copies them to the MEGA folder when MEGA is in use.</p>
+        <div id="editAddList" class="edit-add-list"></div>
+        <div class="row"><button class="btn ghost" id="btnEditAddScripts">+ Add funscripts…</button></div>
+      </div>
+      <div class="card">
+        <h3>Badges</h3>
+        <p class="hint">An older post's theme, sub-badges and stroke style. Changing them puts the badges under the topic's title (its headings take the theme's color); saving also sets them on the download page below and in the post library, so later posts show it under "More …".</p>
+        <div class="badge-box" id="editBadges"><div class="muted small">Load a post first.</div></div>
+      </div>
+      <div class="card">
+        <h3>download page</h3>
+        <p class="hint">The page MegaNavy made for this post. Saving sends it the video sources, the added scripts and the badges (when you changed them); its title, tier and files stay as they are.</p>
+        <div class="row"><select id="editPage" style="flex:1"><option value="">(load a post first)</option></select><button class="btn ghost small" id="btnEditPageReload">Reload</button></div>
+        <div class="muted small" id="editPageNote"></div>
+        <div class="row"><button class="btn ghost small" id="btnEditUsePage" title="For posts made before the page existed: the Patreon text links the page instead of the MEGA folder">Put the page link in place of the MEGA link</button></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">3</span> Patreon post</h3>
+        <label>Title<input id="editPtTitle"></label>
+        <label>Who can see it<select id="editPtAud"><option value="public">Public</option><option value="paid">Paid members</option></select></label>
+        <label>Post (HTML from Patreon, or text)<textarea id="editPtBody" rows="12" class="mono"></textarea></label>
+        <div class="grid2">
+          <label>Mega link in the post<input id="editMegaOld" placeholder="(none found)"></label>
+          <label>Replace with<input id="editMegaNew" placeholder="https://mega.nz/folder/…"></label>
+        </div>
+        <div class="row"><button class="btn ghost" id="btnEditMegaSwap">Replace Mega link</button></div>
+      </div>
+      <div class="card">
+        <h3><span class="step">4</span> Save</h3>
+        <div id="editChanges" class="checklist"></div>
+        <button class="btn post" id="btnEditSave">Save changes…</button>
+      </div>
+    </section>
+    <section class="col col-es">
+      <div class="col-head"><span>EroScripts (edited)</span></div>
+      <div class="es-frame" id="editEsPreview"></div>
+    </section>
+    <section class="col col-pt">
+      <div class="col-head"><span>Patreon (edited)</span></div>
+      <div class="pt-frame" id="editPtPreview"></div>
+    </section>
+  </main>
+
+  <!-- ===================== CHECKER ===================== -->
+  <main id="tab-checker" class="tabpane">
+    <section class="col col-controls">
+      <div class="card">
+        <h3><span class="step">1</span> Video link</h3>
+        <p class="hint">Paste the link to a video's post (any of your source sites) and click <b>Check</b>, or pick a video file of yours named with its post ID: it reads the post's title, artists and characters, then searches EroScripts for topics about the same video.</p>
+        <div class="row"><input id="chkUrl" placeholder="https://rule34.xyz/post/…" style="flex:1"><button class="btn primary" id="btnChkCheck">Check</button></div>
+        <div class="row small"><button class="btn ghost small" id="btnChkFile" title="A video named with its post ID, like the ones you load in the Builder">Pick a video file…</button><span class="muted small">or drop one here: its file name (the post ID) finds the post</span></div>
+        <div class="row small chk-cands" id="chkCands"></div>
+        <div class="status" id="chkStatus"></div>
+        <div id="chkVideo"></div>
+        <label>Title<input id="chkTitle" placeholder="the video's title, if it has one"></label>
+        <div class="grid2">
+          <label>Artists <span class="muted small">(commas between)</span><input id="chkArtists"></label>
+          <label>Characters <span class="muted small">(commas between)</span><input id="chkChars"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="step">2</span> Other uploads of the video <span class="count" id="chkAltCount"></span></h3>
+        <p class="hint"><b>Find other uploads…</b> searches your other sites like the Builder and Edit tabs do (by the artist, characters and title above) and shows the results with their pictures, best match first; <b>Compare</b> plays one next to this video. Tick the right ones. <b>Make it the main</b> checks that upload instead; <b>Use in the Builder</b> makes it the main source of the video loaded there. Their post IDs are searched on EroScripts too.</p>
+        <div id="chkAltList" class="chk-alts"></div>
+        <div class="row"><button class="btn small" id="btnChkAltFind">Find other uploads…</button><input id="chkAltUrl" placeholder="or paste a link to another upload…" style="flex:1"><button class="btn ghost" id="btnChkAltAdd">Add</button></div>
+      </div>
+    </section>
+    <section class="col col-checker">
+      <div class="col-head"><span>EroScripts topics for this video</span></div>
+      <div id="chkVerdict" class="chk-verdict">Check a video link to see if it's on EroScripts already.</div>
+      <div class="row"><input id="chkWords" placeholder="searches, separated by ;" style="flex:1" title="Each part is its own search: the video's post IDs, its title, artist + character"><button class="btn" id="btnChkSearch">Search</button><button class="btn ghost small" id="btnChkWordsReset" title="Back to the searches made from the video">Reset</button></div>
+      <div id="chkResults" class="alt-grid es-rec-grid chk-results"></div>
+    </section>
+  </main>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <main id="tab-settings" class="tabpane settings">
+    <div class="settings-grid">
+      <div class="card">
+        <h3>General <button class="btn ghost small" id="btnShowStart" title="The setup steps at the top of the Builder">Getting started</button> <button class="btn ghost small" id="btnSiteRequest2">Request a site…</button></h3>
+        <div class="grid2">
+          <label>Your name in posts<input data-set="creator" placeholder="Your EroScripts name" title="Starts as YourName, a sample: put your own name here"></label>
+          <label>Scripting program <span class="muted small">(for the "Made with" line; blank = no line)</span><input data-set="tool" placeholder="e.g. OpenFunscripter"></label>
+          <label class="span2">Your Patreon page<input data-set="patreonHomeUrl" placeholder="https://www.patreon.com/yourname"></label>
+          <label class="span2">Patreon new post page <span class="muted small">(opened when posting; Patreon's Create › Post)</span><input data-set="patreonNewPostUrl"></label>
+          <label>Default devices (comma separated EroScripts tags)<input data-set="defaultDevices" data-type="list"></label>
+          <label>Post folder name<input data-set="outputFolderName"></label>
+          <label class="span2">Post folders go in <span class="muted small">(every video's draft, previews and thumbnails, in one place; blank = next to the video)</span>
+            <div class="row"><input data-set="postFolderRoot" style="flex:1"><button class="btn ghost" id="btnPostRoot">Browse…</button></div>
+          </label>
+          <label>Default tier name<input data-set="paidTierName"></label>
+          <label>Default price text<input data-set="paidPrice"></label>
+          <label class="span2">ffmpeg path (blank = bundled / PATH)
+            <div class="row"><input data-set="ffmpegPath" style="flex:1"><button class="btn ghost" id="btnCheckFfmpeg">Check</button></div>
+          </label>
+        </div>
+        <div class="muted small" id="ffmpegStatus"></div>
+      </div>
+      <div class="card">
+        <h3>Title templates</h3>
+        <label>EroScripts<textarea data-set="titleTemplates.eroscripts" rows="3" class="mono"></textarea></label>
+        <p class="hint">With "Same title on EroScripts and Patreon" ticked (step 4, on by default) Patreon gets the EroScripts title word for word, and the Patreon templates below aren't used.</p>
+        <label>Patreon<textarea data-set="titleTemplates.patreon" rows="3" class="mono"></textarea></label>
+        <label>Collection, EroScripts<textarea data-set="titleTemplates.collectionEs" rows="2" class="mono"></textarea></label>
+        <label>Collection, Patreon<textarea data-set="titleTemplates.collectionPt" rows="2" class="mono"></textarea></label>
+        <p class="hint">Fields: artists, characters, series, titleActivities, activities, videoTitle, multiAxis, axes, creator. Lists use starred chips when any are starred. Blocks: {{#if x}}…{{else}}…{{/if}}, {{#each list}}…{{/each}}.</p>
+      </div>
+      <div class="card span2">
+        <h3>EroScripts post template <button class="btn ghost small" data-reset="esTemplate">Reset</button></h3>
+        <p class="hint">Only used when the Design tab's design is switched off. The Design tab is the easy way to lay out your post.</p>
+        <textarea data-set="esTemplate" rows="22" class="mono"></textarea>
+      </div>
+      <div class="card span2">
+        <h3>Patreon post template <button class="btn ghost small" data-reset="patreonTemplate">Reset</button></h3>
+        <textarea data-set="patreonTemplate" rows="14" class="mono"></textarea>
+      </div>
+      <div class="card span2">
+        <h3>Content check (Patreon)</h3>
+        <p class="hint">Words Patreon may flag. They're highlighted in the Patreon preview and listed in the checklist (with where each comes from), so you can change or remove them before the Patreon post. The EroScripts topic isn't checked for these: it allows freer wording. Words about minors (loli, shota, underage and similar) are built in. They stop the post, including when they're only in the video's tags at its source, until you confirm in the checklist that everyone in it is an adult (site tags are set by users and are sometimes wrong, e.g. a canonically adult character drawn small).</p>
+        <label>Highlight these (comma-separated)<textarea data-set="contentCheck.review" data-type="list" rows="3" class="mono"></textarea></label>
+        <label>Also stop the post for these (besides the built-in ones)<textarea data-set="contentCheck.block" data-type="list" rows="2" class="mono"></textarea></label>
+      </div>
+      <div class="card span2">
+        <h3>Collection post template (several videos) <button class="btn ghost small" data-reset="esCollectionTemplate">Reset</button></h3>
+        <p class="hint">Fields as in the post template, plus: name, count, countText, totalLength, axesAll, artistsAll, and items (each video: number, label, labelHtml, cover, morePreview, morePreviews, and its own details, speedRows, sourceUrl, altSourcesMd, variantPicsMd, scriptGroups, scriptNames, notes). Each video's section is HTML (&lt;details&gt; with its picture in &lt;summary&gt;), so a click on the picture opens it.</p>
+        <label class="inline">Width of each video's picture at the top (px) <input data-set="collection.coverWidth" data-type="number" type="number" min="200" max="690" step="10" style="width:90px"></label>
+        <label class="inline" title="EroScripts doesn't let a post align pictures, so each button picture gets see-through space on its left and they all end at this distance from the left of the post. 660 fits a normal EroScripts post (690 wide, less the section's padding); more lines them up further right on wide screens (on narrower ones the button then goes under the picture, at the right).">"Click to open" buttons end at (px from the left) <input data-set="collection.btnEdge" data-type="number" type="number" min="400" max="1400" step="10" style="width:90px"></label>
+        <textarea data-set="esCollectionTemplate" rows="16" class="mono"></textarea>
+      </div>
+      <div class="card span2">
+        <h3>Patreon collection template <button class="btn ghost small" data-reset="patreonCollectionTemplate">Reset</button></h3>
+        <textarea data-set="patreonCollectionTemplate" rows="10" class="mono"></textarea>
+      </div>
+      <div class="card span2">
+        <h3>Sites to search <button class="btn ghost small" id="btnSiteRequest3">Request a site…</button></h3>
+        <p class="hint">Which sites the searches use by default. <b>Find the video's post</b> is Search by keywords in step 1 (the post the tags are read from). <b>Other uploads</b> is the search for other uploads of the video (step 9). In a search you can still pick any site by hand, and you can always paste a link yourself.</p>
+        <div id="siteSearchTable"></div>
+      </div>
+      <div class="card span2">
+        <h3>Source sites <button class="btn ghost small" data-reset="sites">Reset</button></h3>
+        <p class="hint">Add a site by copying an entry. idPattern is a regex tested on the file name (group 1 = post id). folderHints match folder names in the file path. extractor: sankaku, rule34xyz, hanime1, or generic (uses "selectors": {title, artists, characters, series, activities, tags, ready, useMetaKeywords}).</p>
+        <textarea data-set="sites" data-type="json" rows="16" class="mono"></textarea>
+      </div>
+      <div class="card">
+        <h3>Source tag → EroScripts tag <button class="btn ghost small" data-reset="esTagMap">Reset</button></h3>
+        <textarea data-set="esTagMap" data-type="json" rows="16" class="mono"></textarea>
+      </div>
+      <div class="card">
+        <h3>Hanime1 dictionary <button class="btn ghost small" data-reset="hanimeDict">Reset</button></h3>
+        <textarea data-set="hanimeDict" data-type="json" rows="16" class="mono"></textarea>
+      </div>
+      <div class="card">
+        <h3>Activity words <button class="btn ghost small" data-reset="activityTerms">Reset</button></h3>
+        <textarea data-set="activityTerms" data-type="json" rows="10" class="mono"></textarea>
+      </div>
+      <div class="card">
+        <h3>Paidscripts.fun</h3>
+        <p class="hint">Every post goes on Paidscripts.fun too: the funscripts (each download there is its own marked copy), the censored Patreon picture, the tags and the price. Free scripts are free there; paid ones are for your Patreon members from the post's tier up. Make your key on the site: your scripter page › <b>Post tool key</b> › <b>Make a key</b>, then paste it here.</p>
+        <label class="inline"><input type="checkbox" data-set="paidscripts.on" data-type="bool"> Post to Paidscripts.fun</label>
+        <label>Address <span class="muted small">(https://paidscripts.fun)</span><input data-set="paidscripts.url" placeholder="https://paidscripts.fun"></label>
+        <label>Post tool key <span class="muted small">(starts with psk_)</span><input data-set="paidscripts.key" type="password" autocomplete="off"></label>
+        <label class="inline"><input type="checkbox" data-set="paidscripts.publish" data-type="bool"> Publish right away (unticked: it waits as a draft on the site)</label>
+        <label class="inline"><input type="checkbox" data-set="paidscripts.locked" data-type="bool"> Lock paid scripts (.funlock) by default <span class="muted small">(each post can change it in step 2)</span></label>
+        <label>Offline days for locked scripts (7 to 30)<input data-set="paidscripts.offlineDays" data-type="number"></label>
+        <label>Also sell paid scripts for points: points per tier dollar <span class="muted small">(0 = Patreon members only)</span><input data-set="paidscripts.pointsPerDollar" data-type="number"></label>
+        <div class="row"><button class="btn ghost" id="btnPsCheck">Test connection</button><span class="small muted" id="psStatus"></span></div>
+      </div>
+      <div class="card span2">
+        <h3>Other sites</h3>
+        <p class="hint">Payhip, Ko-fi, Gumroad or any other site. Like Patreon, the app opens the site in its own window (log in there once) and copies the title, text, picture and tags for you to paste; the new post's link is picked up from the window. Ticked sites are offered each time you post. The first time, open a site and change its address to the page where you make a new post.</p>
+        <div id="otherSitesList"></div>
+      </div>
+      <div class="card">
+        <h3>Your logo</h3>
+        <p class="hint">Your logo goes on the preview clips and the Patreon picture as a watermark (when ticked), and on the 3D stroker in the previews. Without one, the Paidscripts.fun logo is used. A PNG with a see-through background looks best.</p>
+        <label class="inline"><input type="checkbox" data-set="watermark.on" data-type="bool"> Put my logo on previews and the Patreon picture</label>
+        <div class="row wrap">
+          <div class="logo-drop"><b class="small">Watermark logo</b><div id="logoDropWm"></div></div>
+          <div class="logo-drop"><b class="small">Logo on the 3D stroker</b><div id="logoDropSr6"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Mega</h3>
+        <p class="hint">Uses MEGAcmd (Mega's own command-line app). Install it and log in there once; this app never sees your Mega password. Each post's funscripts go in <b>root/&lt;topic title&gt;</b>. When MegaNavy hands out the files from the Pi, this is a backup copy; otherwise that folder's link is what patrons get. Runs as part of posting, so it is locked too.</p>
+        <label>MEGAcmd folder (blank = %LOCALAPPDATA%\MEGAcmd)<input data-set="mega.cmdDir"></label>
+        <label>Root folder in your Mega<input data-set="mega.root"></label>
+        <label class="inline"><input type="checkbox" data-set="mega.backupFree" data-type="bool"> Also back up free scripts to Mega</label>
+        <div class="row"><button class="btn ghost" id="btnMegaCheck">Check MEGAcmd login</button><span class="small muted" id="megaStatus"></span></div>
+      </div>
+      <div class="card">
+        <h3>Labels for other versions</h3>
+        <p class="hint">When another upload is the same video with another outfit or character, its link and picture get labels: its characters (read from its tags) and any of these. You can also add one while labelling; it's kept here.</p>
+        <label>Labels <span class="muted small">(commas between)</span><textarea data-set="altLabels" data-type="list" rows="3"></textarea></label>
+      </div>
+      <div class="card">
+        <h3>Site logos</h3>
+        <p class="hint">Each site's own logo, downloaded once and kept in the settings folder (site-logos). They link the other uploads in the topic and can go on the Finding the video picture. <b>Transparent (auto)</b> clears a solid background so there are no square corners; or round the corners, or make it a circle. <b>Use my file…</b> takes any picture you have.</p>
+        <div class="row"><button class="btn ghost small" id="btnLogosAll">Get all missing logos</button><span class="muted small" id="logosNote"></span></div>
+        <div id="siteLogoList" class="logo-list"></div>
+      </div>
+      <div class="card hidden" id="meganavyCard">
+        <h3>MegaNavy (your own download page server)</h3>
+        <p class="hint">For scripters who run their own MegaNavy server: every post, free or paid, gets a download page there (people sign in with Patreon there). Free posts go to the free tier (anyone who follows you on Patreon); paid posts to their tier, and the paid Patreon post links to the page. With <b>Files on the Pi</b>, Topics uploads every funscript in the post to MegaNavy and patrons download them from the page; the MEGA upload still runs as a backup copy (if it fails, posting goes on), so the page can be switched to MEGA later in the dashboard. With <b>MEGA folder</b>, the page hands out the MEGA link instead. Topics also sends the title, tier, EroScripts link, video sources and the blurred Patreon picture; preview clips are never sent. Posting again for the same topic updates the same page (and replaces files with the same name). If MegaNavy can't be reached, a paid post stops before the Patreon step; a free post goes on without its page (post again with only Patreon ticked to add it). Setup: <b>Funscript MegaNavy\SETUP.md</b>, section 12.</p>
+        <label class="inline"><input type="checkbox" data-set="meganavy.on" data-type="bool"> Make a download page for every post (free and paid)</label>
+        <label>Patrons download from<select data-set="meganavy.host"><option value="files">Files on the server</option><option value="mega">MEGA folder (link handed out by the server)</option></select></label>
+        <label>Address<input data-set="meganavy.url" placeholder="http://meganavy:8081"></label>
+        <label>API token <span class="muted small">(MegaNavy dashboard › Settings › API)</span><input data-set="meganavy.token" type="password" autocomplete="off"></label>
+        <div class="row"><button class="btn ghost" id="btnMeganavyCheck">Test connection</button><span class="small muted" id="meganavyStatus"></span></div>
+      </div>
+      <div class="card">
+        <h3>Library section</h3>
+        <p class="hint">An optional section in every EroScripts topic (when the Design tab is off; in the Design tab use a Link banner row instead): one of your pictures below, linking to your script library or store.</p>
+        <label class="inline"><input type="checkbox" data-set="library.on" data-type="bool"> Add the library section to posts</label>
+        <label>Its name<input data-set="library.name" placeholder="My script library"></label>
+        <label>Library address<input data-set="library.url" placeholder="https://…"></label>
+        <label>Which picture each topic gets<select data-set="library.rotate"><option value="next">Take turns (the next ticked one each topic)</option><option value="random">Random (any ticked one)</option></select></label>
+        <div id="libraryPics" class="lib-pics"></div>
+        <div class="row"><button class="btn ghost small" id="btnLibraryOwn">Add my own picture…</button><span class="muted small" id="libraryNote"></span></div>
+      </div>
+      <div class="card">
+        <h3>Ad guard (source sites)</h3>
+        <p class="hint">Stops ad scripts from swapping the page for an ad: no popups, the fetch window can't leave the site, and nothing loads from the ad hosts below. Login windows only block the ad hosts, so logins that hop to another domain still work.</p>
+        <label class="inline"><input type="checkbox" data-set="adGuard.on" data-type="bool"> Ad guard on</label>
+        <label>Extra ad hosts to block (blank = the built-in list)<textarea data-set="adGuard.hosts" data-type="json" rows="3" class="mono"></textarea></label>
+      </div>
+      <div class="card">
+        <h3>Commissions</h3>
+        <label class="inline"><input type="checkbox" data-set="commissions.on" data-type="bool"> Add the commissions section to every post</label>
+        <label>Commissions page (linked from every post)<input data-set="commissions.url" placeholder="https://…"></label>
+        <label>The line's text<input data-set="commissions.text"></label>
+        <b class="small">Small icon in front of the line (optional)</b><div id="commIconDrop"></div>
+        <label>Discord handle<input data-set="commissions.discord"></label>
+        <label>Recent posts shown at the bottom<input type="number" min="0" max="12" data-set="recentCount" data-type="number"></label>
+        <label>How they're laid out<select data-set="recentLayout"><option value="table">Rows that stay lined up (click counts sit beside the pictures)</option><option value="grid">EroScripts picture grid (click counts can push pictures out of line)</option></select></label>
+        <p class="hint">Each post gets one line: your icon (if any), the text above and a link to your commissions page. In the Design tab the Commissions row can change it per design.</p>
+      </div>
+      <div class="card">
+        <h3>Patreon-safe note</h3>
+        <label>Note on the blurred image<input data-set="patreonSafe.text"></label>
+        <label>Smaller line<input data-set="patreonSafe.sub"></label>
+        <label>Tags on every post (comma separated)<input data-set="alwaysEsTags" data-type="list"></label>
+      </div>
+      <div class="card span2">
+        <h3>Badges <button class="btn ghost small" data-reset="themes">Reset themes</button> <button class="btn ghost small" data-reset="subBadges">Reset sub-badges</button></h3>
+        <p class="hint">Step 4 picks them for each post (with <b>+ new theme…</b> and <b>+ new sub-badge…</b> there too). A theme is a holiday or season: suggested from "from" until "to" (MM-DD) plus the days after below; "rule": "easter" or "thanksgiving" follows that day each year ("before" = how many days ahead it starts). Sub-badges can be picked any time; "match" lists tags that suggest one and "themes" the themes it's suggested with. Colors are hex (#RRGGBB).</p>
+        <div class="grid3">
+          <label>Days after a theme's date it's still suggested<input type="number" min="0" max="30" step="1" data-set="themeLagDays" data-type="number"></label>
+          <label>Posts in each "More …" section<input type="number" min="1" max="6" step="1" data-set="badgeRecCount" data-type="number"></label>
+          <label class="inline"><input type="checkbox" data-set="themeColorSections" data-type="bool"> Color the topic's headings in the theme's color</label>
+        </div>
+        <label class="inline"><input type="checkbox" data-set="badgePages.on" data-type="bool"> Badges link to their page in your library (MegaNavy badge pages; the "More …" sections say so)</label>
+        <div class="grid3">
+          <label>Theme page<input data-set="badgePages.theme" class="mono" placeholder="{site}/t/{id}"></label>
+          <label>Sub-badge page<input data-set="badgePages.sub" class="mono" placeholder="{site}/b/{id}"></label>
+          <label>Stroke style page<input data-set="badgePages.stroke" class="mono" placeholder="{library}?stroke={id}"></label>
+        </div>
+        <p class="hint">{site} is your library's site and {library} its link (both from Settings › Library section), {id} the badge's id.</p>
+        <div class="row" id="badgePagesRow"><button class="btn small" id="btnBadgePagesAll">Make all the badge pages on MegaNavy</button></div>
+        <h4>Rename, recolor or move a badge</h4>
+        <p class="hint">Click one to change its name, emoji (one or more, in front of the name) or color, or to make a theme a sub-badge (or a sub-badge a theme). Its id stays the same, so its badge page and every link in your older posts keep working; new posts use the new name. The changes are saved right away and sent to MegaNavy.</p>
+        <div class="badge-manage" id="badgeManage"></div>
+        <label>Themes<textarea data-set="themes" data-type="json" rows="8" class="mono"></textarea></label>
+        <label>Sub-badges<textarea data-set="subBadges" data-type="json" rows="8" class="mono"></textarea></label>
+      </div>
+      <div class="card span2">
+        <h3>Patreon tiers <button class="btn ghost small" data-reset="tiers">Reset</button></h3>
+        <p class="hint">Gentlest to strongest. Step 2 picks the tier automatically: the lowest tier whose length limit covers the script. "single" is the longest single-axis stroke script it covers and "multi" the longest multi-axis script, in seconds (null = any length, 0 = none). "auto": false keeps a tier out of the automatic pick. You can always choose a tier by hand. A tier also sets the tier name and price and the Patreon image effect (breeze, ripple, swell, riptide, waterspout or hurricane, or none for a still image). "free": true marks the free tier.</p>
+        <textarea data-set="tiers" data-type="json" rows="10" class="mono"></textarea>
+        <label>Default tier for paid posts (id)<input data-set="defaultPaidTier"></label>
+        <div class="grid2">
+          <label>Animated image width (px)<input type="number" min="320" max="1600" step="10" data-set="patreonImage.gifWidth" data-type="number"></label>
+          <label>Animated image fps<input type="number" min="6" max="24" step="1" data-set="patreonImage.gifFps" data-type="number"></label>
+        </div>
+      </div>
+    </div>
+    <div class="settings-actions">
+      <button class="btn primary" id="btnSaveSettings">Save settings</button>
+      <span class="muted small" id="settingsNote"></span>
+    </div>
+  </main>
+
+  <!-- ===================== ACCOUNTS ===================== -->
+  <main id="tab-accounts" class="tabpane accounts">
+    <div class="banner info">Logins are kept in this app's own browser sessions, saved in <b>%APPDATA%\Paidscripts Posts</b> (not in the app folder), so closing or updating the app keeps you logged in. Every site you log into shows up here. Nothing is posted: this build has no posting code.</div>
+    <div class="acct-tools">
+      <button class="btn" id="btnCheckAll">Check all</button>
+      <input id="sourceLoginUrl" placeholder="Log into another site: https://…" style="flex:1">
+      <button class="btn ghost" id="btnSourceLogin">Open and log in</button>
+    </div>
+    <div class="acct-grid" id="acctGrid"></div>
+  </main>
+
+  <!-- ===================== POST CONFIRM ===================== -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/es-tags.js"></script>
+  <script src="js/defaults.js"></script>
+  <script src="js/postsites.js"></script>
+  <script src="js/template.js"></script>
+  <script src="js/design.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/sites.js"></script>
+  <script src="js/tags.js"></script>
+  <script src="js/funscript.js"></script>
+  <script src="js/sr6.js"></script>
+  <script src="js/gfx.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/timelapse.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/gizmo.js"></script>
+  <script src="js/fonts.js"></script>
+  <script src="js/watermark.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/edit.js"></script>
+  <script src="js/checker.js"></script>
+</body>
+</html>
