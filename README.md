@@ -2,7 +2,7 @@
 
 A free Windows app for scripters. You give it a video and its funscripts, and it builds one release and posts it to [paidscripts.fun](https://paidscripts.fun), EroScripts, Patreon and any other site you sell on.
 
-**Download:** get the zip from the [latest release](https://github.com/Andrew-W-Pro/paidscripts-posts/releases/latest). The guide is at [paidscripts.fun/tools/posts](https://paidscripts.fun/tools/posts).
+**Download:** Paidscripts Posts is for scripters, so the download is on [paidscripts.fun/tools/posts](https://paidscripts.fun/tools/posts) once your scripter page is on. The guide is there too.
 
 This code is public so anyone can check what the app does with their files and logins.
 
@@ -25,7 +25,7 @@ This code is public so anyone can check what the app does with their files and l
 
 You need [Node.js](https://nodejs.org) (the LTS version) and Windows.
 
-1. Unzip the download into a folder you'll keep, like `Documents\Paidscripts Posts`.
+1. Download the zip from [paidscripts.fun/tools/posts](https://paidscripts.fun/tools/posts) and unzip it into a folder you'll keep, like `Documents\Paidscripts Posts`.
 2. Double-click `Install Paidscripts Posts.bat`.
 3. Start **Paidscripts Posts** from the Start menu. In **Settings › Paidscripts.fun**, paste your Post tool key from the Scripters Settings page on paidscripts.fun.
 
