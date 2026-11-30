@@ -1,7 +1,7 @@
 {
   "name": "paidscripts-posts",
   "productName": "Paidscripts Posts",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Builds and posts one script release to Paidscripts.fun, EroScripts, Patreon and any other site, from a video and its funscripts. A copy of Funscript Topics.",
   "main": "src/main/main.js",
   "private": true,

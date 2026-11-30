@@ -86,6 +86,7 @@ contextBridge.exposeInMainWorld('api', {
   paidscriptsMeta: (p) => ipcRenderer.invoke('paidscripts:meta', p),
   paidscriptsLatest: (p) => ipcRenderer.invoke('paidscripts:latest', p),
   paidscriptsCreate: (p) => ipcRenderer.invoke('paidscripts:create', p),
+  paidscriptsPublicFiles: (p) => ipcRenderer.invoke('paidscripts:publicFiles', p),
   paidscriptsUpdate: (p) => ipcRenderer.invoke('paidscripts:update', p),
   paidscriptsUpdateCreate: (p) => ipcRenderer.invoke('paidscripts:updateCreate', p),
   paidscriptsUpdateEdit: (p) => ipcRenderer.invoke('paidscripts:updateEdit', p),

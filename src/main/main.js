@@ -894,6 +894,8 @@ ipcMain.handle('paidscripts:create', async (_e, p) => {
     // the identifier tags from the video's page (series, characters, artists), for the site's filters
     if (Array.isArray(p.identifiers) && p.identifiers.length) put('identifiers', JSON.stringify(p.identifiers));
     put('eroscripts_url', p.eroscriptsUrl);
+    // "Free to use, not for resale" (from the design's Not for resale block): the site writes it into the files
+    if (p.noResale) put('no_resale', 1);
     if (Array.isArray(p.links) && p.links.length) put('links', JSON.stringify(p.links));
     if (p.picturePath) {
       // only the post's censored picture (the Patreon picture) is ever sent, never the preview clips
@@ -908,6 +910,26 @@ ipcMain.handle('paidscripts:create', async (_e, p) => {
     return { ok: true, id: j.id, url: j.url || psBase(p) + '/s/' + encodeURIComponent(j.id) };
   } catch (err) { return { ok: false, error: err.message }; }
 });
+// The public copy of a free post: the same marked files for everyone, made by the site for this post, so a
+// pack that resells them can be traced back to it. Saved in userData/public-copies/<id>/ under their own names.
+// p: { url, key, id } -> { ok, dir, files: [{ name, path }] }
+ipcMain.handle('paidscripts:publicFiles', psSafe(async (p) => {
+  const id = String(p.id || '');
+  if (!/^[\w-]{1,80}$/.test(id)) throw new Error('No Paidscripts.fun post to get the public copy of');
+  const j = await psFetch(p, '/api/creator/scripts/' + encodeURIComponent(id) + '/public-files', {}, 120000);
+  const dir = path.join(app.getPath('userData'), 'public-copies', id);
+  await fsp.rm(dir, { recursive: true, force: true });
+  await fsp.mkdir(dir, { recursive: true });
+  const files = [];
+  for (const f of Array.isArray(j.files) ? j.files : []) {
+    const name = path.basename(String(f.name || '')).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
+    if (!name || typeof f.text !== 'string') continue;
+    const fp = path.join(dir, name);
+    await fsp.writeFile(fp, f.text);
+    files.push({ name, path: fp, item: f.item, axis: f.axis });
+  }
+  return { dir, files };
+}));
 // p: { url, key, id, eroscriptsUrl?, links? } -> { ok }
 ipcMain.handle('paidscripts:update', async (_e, p) => {
   if (POSTING_LOCKED) return { ok: false, error: 'Posting is locked' };

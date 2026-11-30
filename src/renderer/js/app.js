@@ -570,7 +570,7 @@
       chipMoves: {}, // tags you dragged to another group: { 'tag text': 'characters' }
       timelapseOff: false, // Funscript Tides' editing timelapse left out of the post
       // Paidscripts Posts: the post on Paidscripts.fun (id and link) and on the other sites ({ siteId: link })
-      psId: '', psUrl: '', siteLinks: {}
+      psId: '', psUrl: '', psPublic: null, siteLinks: {}
     },
     clips: [],
     media: { previews: [], thumb: null, speedGraphs: [], patreonImage: null, sourceThumb: null, timelapse: null },
@@ -8604,7 +8604,7 @@
     S.collection.items.forEach((it, i) => {
       for (const u of it.uploads || []) add(mediaSrc(collName(i, u.name)), u.path);
       // (a free collection with locked files: those never go up to EroScripts)
-      if (S.post.mode === 'free') for (const f of it.scripts || []) if (!(splitOn() && f.tier && f.tier !== 'free')) add(mediaSrc(collName(i, f.name)), f.path);
+      if (S.post.mode === 'free') for (const f of it.scripts || []) if (!(splitOn() && f.tier && f.tier !== 'free')) add(mediaSrc(collName(i, f.name)), freeFile(f.path));
       for (const u of it.logos || []) if (!list.some((x) => x.path === u.path)) list.push(u);
     });
     const lib = S.post.libraryPic ? libraryPic(false) : null;
@@ -10537,7 +10537,7 @@
   // makes the post on Paidscripts.fun (once: a post that's already there keeps its link)
   async function psStep(log) {
     try {
-      if (S.post.psUrl) { log('Already on Paidscripts.fun: ' + S.post.psUrl, 'ok'); return true; }
+      if (S.post.psUrl) { log('Already on Paidscripts.fun: ' + S.post.psUrl, 'ok'); await psPublicStep(log); return true; }
       const P = settings.paidscripts || {};
       await refreshTagRules(); // the admins' latest tag rules, before the post goes anywhere
       if (contentCheck(buildLive()).blocked) { log('Stopped: ' + ccBlockedText(contentCheck(buildLive())) + '. Confirm in the checklist (step 10) if everyone in it is an adult.', 'bad'); return false; }
@@ -10555,10 +10555,12 @@
         patreonCents: paid && dollars ? Math.round(dollars * 100) : '', pricePoints: paid && ppd && dollars ? Math.round(dollars * ppd) : '',
         published: P.publish !== false, locked: postLocked(), offlineDays: lockDays(),
         tags: await psTagIds(log, b), identifiers: S.collection ? [] : psIdentifiers(S.chips, S.meta.studios), eroscriptsUrl: (S.post.esTopicUrl || '').trim(),
-        links: postLinkList('paidscripts').map(({ site, url }) => ({ site, url })), picturePath: pic, items });
+        links: postLinkList('paidscripts').map(({ site, url }) => ({ site, url })), picturePath: pic, items,
+        noResale: !paid && DZ.noResale(settings.design, false) });
       if (!r.ok) { log('Paidscripts.fun: ' + r.error, 'bad'); return false; }
       S.post.psId = r.id; S.post.psUrl = r.url;
       log('Paidscripts.fun post is up: ' + r.url, 'ok');
+      await psPublicStep(log);
       if (!pic) log('No Patreon picture, so the Paidscripts.fun post has none (step 7, then add it on the site).', 'warn');
       if (/^http:\/\/(localhost|127\.)/i.test(r.url)) log('Test mode: the site runs on this PC (http://localhost), so its link is left out of the "Also on" lines. A paid Patreon text still uses it as the download, which only works on this PC. On the live site both are the real link.', 'warn');
       if (S.outputDir) saveDraft().catch(() => {});
@@ -10566,6 +10568,23 @@
       return true;
     } catch (err) { log('Paidscripts.fun: ' + (err && err.message ? err.message : String(err)), 'bad'); return false; }
   }
+  // Free posts: the funscripts that go up to EroScripts are the post's public copy from Paidscripts.fun. It's the
+  // same for everyone (nobody signs in), but it's marked to this post, so a pack that resells them points back here.
+  async function psPublicStep(log) {
+    if (S.post.mode !== 'free' || !S.post.psId) return;
+    if (S.post.psPublic && S.post.psPublic.id === S.post.psId) return;
+    const r = await api.paidscriptsPublicFiles({ ...psConn(), id: S.post.psId });
+    if (!r.ok) { log('Couldn\'t get the public copy from Paidscripts.fun (' + r.error + '), so your own files go up to EroScripts.', 'warn'); return; }
+    const names = {};
+    const seen = {};
+    for (const f of r.files || []) { const k = f.name.toLowerCase(); seen[k] = (seen[k] || 0) + 1; names[k] = f.path; }
+    for (const k of Object.keys(seen)) if (seen[k] > 1) delete names[k]; // (two files with one name: keep your own for those)
+    S.post.psPublic = { id: S.post.psId, names };
+    const n = Object.keys(names).length;
+    if (n) log(`The free funscripts on EroScripts are the public copy from Paidscripts.fun (${n === 1 ? '1 file' : n + ' files'}): the same for everyone, and if someone puts them in a pack to sell, Check a pack on the site shows they came from this post.`, 'ok');
+  }
+  // the file that goes up to EroScripts for one of your funscripts (the public copy when there is one)
+  const freeFile = (p) => (S.post.psPublic && S.post.psPublic.id === S.post.psId && S.post.psPublic.names[U.basename(p).toLowerCase()]) || p;
   // after Patreon (or with Patreon unticked): each ticked other site in turn, then every link goes everywhere
   let siteNavSink = null;
   let postPlan = { ps: false, others: [] };
@@ -11840,7 +11859,7 @@
     }
     // earlier posts' thumbnails that were never uploaded (once uploaded, their upload:// link is reused)
     recommendRecords().all.filter((r) => !r.thumbUpload && r.thumbPath).forEach((r) => list.push({ placeholder: mediaSrc(recentName(r)), path: r.thumbPath, libraryId: r.id }));
-    if (S.post.mode === 'free') S.files.funscripts.filter((f) => !fileLocked(f)).forEach((f) => list.push({ placeholder: mediaSrc(f.name), path: f.path }));
+    if (S.post.mode === 'free') S.files.funscripts.filter((f) => !fileLocked(f)).forEach((f) => list.push({ placeholder: mediaSrc(f.name), path: freeFile(f.path) }));
     const lib = S.post.libraryPic ? libraryPic(false) : null;
     if (lib) list.push({ placeholder: mediaSrc(lib.name), path: lib.path });
     for (const u of altLogoUploads(altLogoList())) if (!list.some((x) => x.path === u.path)) list.push(u);

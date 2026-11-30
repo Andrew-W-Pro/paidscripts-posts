@@ -202,12 +202,17 @@ window.AIR = window.AIR || {};
         const lt = oneLine(c.linkText) || 'here';
         return /^https?:\/\//i.test(link) ? `[center]${oneLine(c.text)} [${lt}](${link})[/center]` : `{{#if patreonHomeUrl}}\n[center]${oneLine(c.text)} [${lt}]({{patreonHomeUrl}})[/center]\n{{/if}}`;
       } },
+    { type: 'noResale', name: 'Not for resale', icon: '📄', desc: 'A short line saying your free scripts are free to use, not for resale. With it in your design, Paidscripts.fun also writes "Free to use, not for resale" into the files themselves.',
+      def: { text: 'Free to use, not for resale. Please link to this post instead of sharing the files in packs.' },
+      fields: [{ key: 'text', label: 'Text', kind: 'text' }],
+      make: (c) => (oneLine(c.text) ? `[center][size=2]**${oneLine(c.text)}**[/size][/center]` : '') },
     { type: 'divider', name: 'Divider', icon: '➖', desc: 'A line across the post, or just some space.',
       def: { style: 'line' },
       fields: [{ key: 'style', label: 'Style', kind: 'select', options: [['line', 'Line'], ['space', 'Empty space']] }],
       make: (c) => (c.style === 'space' ? '&nbsp;' : '---') }
   ];
   BLOCKS.forEach((b) => { b.fields = [...b.fields, { key: 'show', label: 'Show on', kind: 'select', options: SHOW }]; b.def = { ...b.def, show: 'always' }; });
+  BLOCKS.find((b) => b.type === 'noResale').def.show = 'free'; // (it's about free scripts)
   // ---- your own blocks (Design tab › My blocks): a template of your own, with settings and pictures ----
   // A custom block is { id: 'cb_…', name, icon, desc, author, version, template, fields: [{ key, label, kind, options, def }] }.
   // In its template: every post field ({{title}}, {{#if paid}}…, {{#each previews}}…), {{cfg.<key>}} for its own
@@ -389,5 +394,11 @@ window.AIR = window.AIR || {};
     return parts.join('\n\n') + '\n';
   }
 
-  AIR.Design = { BLOCKS, blockDef, newBlock, defaultDesign, normalize, pinThumb, compile, ACCENT, SOFT, KINDS, cleanCustom, setCustom, customCtx, customMissing, NEEDABLE, REQUIRED, missingNeeds, roleOf, providers, missingRequired, custom: () => CUSTOM };
+  // the design has a Not for resale row that shows on this kind of post
+  function noResale(design, paid) {
+    if (!design || !design.on || !Array.isArray(design.blocks)) return false;
+    return design.blocks.some((b) => b && b.on && b.type === 'noResale' && (() => { const sh = (b.cfg && b.cfg.show) || 'always'; return !(sh === 'free' && paid) && !(sh === 'paid' && !paid); })());
+  }
+
+  AIR.Design = { BLOCKS, blockDef, newBlock, defaultDesign, normalize, pinThumb, compile, ACCENT, SOFT, KINDS, cleanCustom, setCustom, customCtx, customMissing, NEEDABLE, REQUIRED, missingNeeds, roleOf, providers, missingRequired, noResale, custom: () => CUSTOM };
 })(window.AIR);
